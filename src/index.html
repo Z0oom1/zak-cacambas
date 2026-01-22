@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zak Manager</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+
+    <div id="map-layer"></div>
+
+    <header class="top-bar">
+        <div class="brand">
+            <div class="logo-square">Z</div>
+            <div class="brand-info">
+                <h1>Zak Manager</h1>
+                <span class="status-badge">● GPS Ativo</span>
+            </div>
+        </div>
+        <div class="window-actions">
+            <button onclick="renderer.controle('minimizar')"><i class="ph ph-minus"></i></button>
+            <button onclick="renderer.controle('maximizar')"><i class="ph ph-square"></i></button>
+            <button onclick="renderer.controle('fechar')" class="btn-close-app"><i class="ph ph-x"></i></button>
+        </div>
+    </header>
+
+    <aside class="sidebar">
+        <nav>
+            <button class="nav-btn active" onclick="renderer.navegar('mapa')" title="Mapa">
+                <i class="ph ph-map-trifold"></i>
+            </button>
+            <button class="nav-btn" onclick="renderer.navegar('gestao')" title="Gestão">
+                <i class="ph ph-list-dashes"></i>
+            </button>
+            <button class="nav-btn" onclick="renderer.navegar('clientes')" title="Clientes">
+                <i class="ph ph-users"></i>
+            </button>
+            <button class="nav-btn" onclick="renderer.navegar('financeiro')" title="Financeiro">
+                <i class="ph ph-chart-line-up"></i>
+            </button>
+        </nav>
+        <div class="sidebar-bottom">
+            <button class="btn-add-main" onclick="renderer.abrirModalAdd()" title="Adicionar Caçamba">
+                <i class="ph ph-plus"></i>
+            </button>
+        </div>
+    </aside>
+
+    <main class="panel-container">
+        <section id="view-gestao" class="content-panel hidden">
+            <div class="panel-header">
+                <h2>Controle de Frota</h2>
+                <div class="header-filters">
+                    <span class="filter-badge red">Atrasados</span>
+                    <span class="filter-badge green">Em Dia</span>
+                </div>
+            </div>
+            <div class="panel-content">
+                <table class="clean-table">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>ID</th>
+                            <th>Cliente</th>
+                            <th>Dia Venc.</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-gestao"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="view-financeiro" class="content-panel hidden">
+            <div class="panel-header"><h2>Financeiro</h2></div>
+            <div class="panel-content"><p class="empty-msg">Módulo em desenvolvimento</p></div>
+        </section>
+        
+        <section id="view-clientes" class="content-panel hidden">
+            <div class="panel-header"><h2>Clientes</h2></div>
+            <div class="panel-content"><p class="empty-msg">Base de clientes</p></div>
+        </section>
+    </main>
+
+    <div id="modal-overlay" class="overlay hidden">
+        <div class="modal-window">
+            <div class="modal-header">
+                <h3>Nova Locação</h3>
+                <button onclick="renderer.fecharModais()" class="btn-icon-close"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-form">
+                
+                <div class="form-group">
+                    <label>Cliente</label>
+                    <select id="inp-cliente">
+                        <option value="">Carregando...</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Valor (R$)</label>
+                        <input type="number" id="inp-valor" value="350.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Dia Vencimento</label>
+                        <input type="number" id="inp-dia-venc" placeholder="Ex: 10" min="1" max="31">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Localização</label>
+                    <div class="location-box">
+                        <button onclick="renderer.selecionarLocal()" class="btn-location">
+                            <i class="ph ph-crosshair"></i> Selecionar Ponto no Mapa
+                        </button>
+                        <span id="geo-status">Pendente</span>
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="renderer.fecharModais()">Cancelar</button>
+                <button class="btn-confirm" onclick="renderer.salvarFormulario()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ctx-menu" class="context-popup hidden">
+        <div class="ctx-title">Caçamba <span id="ctx-id">#000</span></div>
+        <ul>
+            <li onclick="renderer.acaoCtx('pagar')"><i class="ph ph-money"></i> Baixar Pagamento</li>
+            <li onclick="renderer.acaoCtx('trocar')"><i class="ph ph-arrows-left-right"></i> Alterar Status</li>
+            <li class="divider"></li>
+            <li class="danger" onclick="renderer.acaoCtx('excluir')"><i class="ph ph-trash"></i> Excluir</li>
+        </ul>
+    </div>
+
+    <div id="toast-action" class="toast hidden">
+        <span>📍 Clique no mapa para posicionar a caçamba</span>
+        <button onclick="renderer.cancelarSelecao()">Cancelar</button>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/renderer.js"></script>
+</body>
+</html>
